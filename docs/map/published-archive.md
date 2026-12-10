@@ -28,6 +28,7 @@ and over renaming or moving `docs/`, which breaks the skills that read
   (`lib/src/validator/directory.dart`).
 - Hidden files and directories and `pubspec.lock` stay out without a rule;
   the copied lines for them only keep the two lists identical.
+- **Publishing runs in `.github/workflows/publish.yml`, and pushing the tag is the publish command.** A pushed `v<version>` tag starts it; the version must equal `pubspec.yaml`'s. It waits for approval in the GitHub environment `pub.dev`, then runs `flutter pub publish --dry-run` and `flutter pub publish --force` on a clean checkout with an OIDC token from `dart-lang/setup-dart`. pub.dev accepts only runs started by a tag push, and only where the package's admin page enables publishing from GitHub Actions for this repository with tag pattern `v{{version}}` and requires that environment (dart.dev/tools/pub/automated-publishing, read 2026-12-10).
 
 ## Traps
 
@@ -39,10 +40,14 @@ and over renaming or moving `docs/`, which breaks the skills that read
 - `coverage/` is not in `.gitignore`; before this file it shipped whenever
   `flutter test --coverage` had run (measured 2026-11-02).
 
+- **The publish workflow has not run yet** (added 2026-12-10). dart.dev documents only Dart packages; whether `flutter pub publish` picks up the token `setup-dart` writes shows at the first tagged release, and whether pub.dev's admin page and the `pub.dev` environment are set up shows only on pub.dev and in the repository's settings.
+- **Dependabot does not watch the publish workflow's actions.** It has no `github-actions` entry; whether to add one is the maintainer's call (2026-12-10).
+
 ## Code
 
 - `.pubignore`
 - `.gitignore`, `example/.gitignore`
+- `.github/workflows/publish.yml`
 
 ## Cross-cutting invariants
 
